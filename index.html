@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SheetLab 4×6 — Printable Photo Combiner &amp; Crop Studio</title>
+    <meta
+      name="description"
+      content="Combine 2, 3, 4, 5, or 6 photos onto a print-ready 4×6 inch photo sheet at 300 or 600 DPI. Pan, zoom, and crop each photo freely, then download immediately."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="studio-shell">
+      <!-- Top Bar -->
+      <header class="topbar" role="banner">
+        <div class="topbar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-mark-inner">4×6</span>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">SheetLab <em>4×6</em></h1>
+            <p class="brand-spec" id="sheet-spec-readout">
+              6.0″ × 4.0″ · 1800 × 1200 px · 300 DPI
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            id="btn-add-photos"
+            class="btn btn-secondary"
+            title="Upload one or more photos"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Add Photos</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-load-demo"
+            class="btn btn-ghost"
+            title="Load curated sample photos to test cropping and layouts"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span>Demo Set</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-clear-all"
+            class="btn btn-ghost btn-icon-only"
+            title="Clear all slots"
+            aria-label="Clear all slots"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
+          </button>
+
+          <div class="topbar-divider" aria-hidden="true"></div>
+
+          <button
+            type="button"
+            id="btn-print"
+            class="btn btn-ghost"
+            title="Open browser print dialog sized for 4×6 paper"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            <span class="hide-sm">Print</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-download"
+            class="btn btn-primary"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download 4×6</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="studio-main">
+        <!-- Left Control Panel -->
+        <aside class="controls-rail" aria-label="Print Sheet Settings">
+          <!-- Photo Count -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2 class="section-label">Photos on Sheet</h2>
+              <span class="section-hint" id="filled-count-badge">0 / 4 filled</span>
+            </div>
+            <div class="count-segmented" id="photo-count-picker" role="radiogroup" aria-label="Number of photos to combine">
+              <button type="button" class="count-btn" data-count="2" id="count-btn-2" role="radio" aria-checked="false">2</button>
+              <button type="button" class="count-btn" data-count="3" id="count-btn-3" role="radio" aria-checked="false">3</button>
+              <button type="button" class="count-btn is-active" data-count="4" id="count-btn-4" role="radio" aria-checked="true">4</button>
+              <button type="button" class="count-btn" data-count="5" id="count-btn-5" role="radio" aria-checked="false">5</button>
+              <button type="button" class="count-btn" data-count="6" id="count-btn-6" role="radio" aria-checked="false">6</button>
+            </div>
+          </section>
+
+          <!-- Layout Templates -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2 class="section-label">Layout Arrangement</h2>
+              <span class="section-hint" id="active-layout-name">Classic 2×2</span>
+            </div>
+            <div class="layout-grid" id="layout-picker" role="radiogroup" aria-label="Layout templates">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- Orientation -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2 class="section-label">Sheet Orientation</h2>
+            </div>
+            <div class="orientation-toggle" role="radiogroup" aria-label="Print sheet orientation">
+              <button type="button" id="orient-landscape" class="orient-btn is-active" data-orient="landscape" role="radio" aria-checked="true">
+                <span class="orient-icon orient-icon-land" aria-hidden="true"></span>
+                <span>Landscape <strong>6×4″</strong></span>
+              </button>
+              <button type="button" id="orient-portrait" class="orient-btn" data-orient="portrait" role="radio" aria-checked="false">
+                <span class="orient-icon orient-icon-port" aria-hidden="true"></span>
+                <span>Portrait <strong>4×6″</strong></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Paper & Framing -->
+          <section class="control-section">
+            <div class="section-header">
+              <h2 class="section-label">Paper &amp; Framing</h2>
+              <button type="button" id="btn-borderless" class="text-action-btn" title="Set margin and gap to zero for edge-to-edge bleed">Borderless</button>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="slider-margin">Outer Margin</label>
+                <output id="val-margin" for="slider-margin">0.12″</output>
+              </div>
+              <input type="range" id="slider-margin" min="0" max="120" step="3" value="36" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="slider-gap">Photo Spacing</label>
+                <output id="val-gap" for="slider-gap">0.08″</output>
+              </div>
+              <input type="range" id="slider-gap" min="0" max="72" step="2" value="24" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="slider-radius">Corner Roundness</label>
+                <output id="val-radius" for="slider-radius">0 px</output>
+              </div>
+              <input type="range" id="slider-radius" min="0" max="60" step="2" value="0" />
+            </div>
+
+            <div class="swatch-row">
+              <span class="swatch-label">Paper Tone</span>
+              <div class="swatches" id="bg-swatches" role="radiogroup" aria-label="Paper background color">
+                <button type="button" class="swatch is-active" data-color="#ffffff" style="--swatch: #ffffff" title="Pure White" aria-label="Pure White"></button>
+                <button type="button" class="swatch" data-color="#f8f4ec" style="--swatch: #f8f4ec" title="Warm Cream" aria-label="Warm Cream"></button>
+                <button type="button" class="swatch" data-color="#ebe5da" style="--swatch: #ebe5da" title="Archival Linen" aria-label="Archival Linen"></button>
+                <button type="button" class="swatch" data-color="#191817" style="--swatch: #191817" title="Matte Obsidian" aria-label="Matte Obsidian"></button>
+                <label class="swatch swatch-custom" title="Custom paper color">
+                  <input type="color" id="input-bg-color" value="#ffffff" aria-label="Custom paper background color" />
+                  <span class="swatch-custom-ring" aria-hidden="true"></span>
+                </label>
+              </div>
+            </div>
+
+            <label class="toggle-row" for="toggle-cut-guides">
+              <span class="toggle-copy">
+                <span class="toggle-title">Trim / Cut Guides</span>
+                <span class="toggle-sub">Hairline marks for scissors or paper trimmer</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="toggle-cut-guides" />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+          </section>
+
+          <!-- Print Export Settings -->
+          <section class="control-section control-section-last">
+            <div class="section-header">
+              <h2 class="section-label">Print Output</h2>
+            </div>
+
+            <div class="export-options">
+              <div class="export-field">
+                <label for="select-dpi">Resolution</label>
+                <select id="select-dpi" class="studio-select">
+                  <option value="300" selected>300 DPI · Lab Standard (1800×1200)</option>
+                  <option value="600">600 DPI · Ultra Fine (3600×2400)</option>
+                </select>
+              </div>
+
+              <div class="export-field">
+                <label for="select-format">File Format</label>
+                <select id="select-format" class="studio-select">
+                  <option value="image/jpeg" selected>JPEG 95% (Best for Photo Kiosks)</option>
+                  <option value="image/png">PNG Lossless</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <!-- Center Stage -->
+        <section class="stage-column" aria-label="Interactive 4×6 Photo Preview">
+          <!-- Swap Mode Banner -->
+          <div id="swap-banner" class="swap-banner" hidden role="status" aria-live="polite">
+            <span id="swap-banner-text">Click another slot to swap photos</span>
+            <button type="button" id="btn-cancel-swap" class="btn-link">Cancel</button>
+          </div>
+
+          <!-- Canvas Light Table -->
+          <div class="stage-viewport" id="stage-viewport">
+            <div class="sheet-stage-wrapper" id="sheet-stage-wrapper">
+              <!-- Physical inch rulers -->
+              <div class="ruler ruler-top" id="ruler-top" aria-hidden="true">
+                <span class="ruler-tick">0″</span>
+                <span class="ruler-label" id="ruler-width-label">6.0 in</span>
+                <span class="ruler-tick" id="ruler-top-end">6″</span>
+              </div>
+              <div class="ruler ruler-left" id="ruler-left" aria-hidden="true">
+                <span class="ruler-tick">0″</span>
+                <span class="ruler-label" id="ruler-height-label">4.0 in</span>
+                <span class="ruler-tick" id="ruler-left-end">4″</span>
+              </div>
+
+              <!-- 4×6 Paper Frame -->
+              <div class="paper-sheet" id="paper-sheet">
+                <canvas id="sheet-canvas" class="sheet-canvas"></canvas>
+                <div id="slot-overlay" class="slot-overlay" aria-label="Photo slots"></div>
+              </div>
+            </div>
+
+            <!-- Subtle usage hint when sheet is empty -->
+            <p class="stage-tip" id="stage-tip">
+              Drop photos anywhere or click a frame · Drag to reposition · Scroll to zoom
+            </p>
+          </div>
+
+          <!-- Contextual Crop Inspector Bar (appears when a filled slot is selected) -->
+          <div class="crop-inspector" id="crop-inspector" aria-label="Selected photo crop controls">
+            <div class="inspector-empty" id="inspector-empty">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 9l-3 3 3 3" />
+                <path d="M9 5l3-3 3 3" />
+                <path d="M15 19l-3 3-3-3" />
+                <path d="M19 9l3 3-3 3" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <line x1="12" y1="2" x2="12" y2="22" />
+              </svg>
+              <span>Select any photo on the 4×6 sheet to drag, zoom, rotate, or fine-tune its crop.</span>
+            </div>
+
+            <div class="inspector-active" id="inspector-active" hidden>
+              <div class="inspector-meta">
+                <span class="inspector-slot-badge" id="insp-slot-label">Slot 1</span>
+                <span class="inspector-dims" id="insp-slot-dims">2.9″ × 1.9″</span>
+                <span class="dpi-pill" id="insp-dpi-pill">300+ DPI</span>
+              </div>
+
+              <div class="inspector-zoom">
+                <button type="button" id="btn-zoom-out" class="mini-btn" title="Zoom out (-)" aria-label="Zoom out">−</button>
+                <input type="range" id="slider-zoom" min="1" max="4" step="0.01" value="1" aria-label="Photo zoom level" />
+                <button type="button" id="btn-zoom-in" class="mini-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+                <span class="zoom-readout" id="val-zoom">100%</span>
+              </div>
+
+              <div class="inspector-tools">
+                <button type="button" id="btn-fit-mode" class="tool-chip" title="Toggle between Fill (crop to fill frame) and Fit (show whole photo)">
+                  <span id="fit-mode-label">Fill</span>
+                </button>
+                <button type="button" id="btn-rotate" class="tool-chip" title="Rotate 90° clockwise (R)" aria-label="Rotate 90 degrees">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+                    <polyline points="21 3 21 8 16 8" />
+                  </svg>
+                </button>
+                <button type="button" id="btn-flip" class="tool-chip" title="Flip horizontally" aria-label="Flip horizontally">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3" />
+                    <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
+                    <line x1="12" y1="20" x2="12" y2="4" stroke-dasharray="2 2" />
+                  </svg>
+                </button>
+                <button type="button" id="btn-reset-crop" class="tool-chip" title="Reset position & zoom (0)">Reset</button>
+                <button type="button" id="btn-swap-slot" class="tool-chip" title="Swap this photo with another slot">Swap</button>
+                <button type="button" id="btn-replace-slot" class="tool-chip" title="Replace photo in this slot">Replace</button>
+                <button type="button" id="btn-remove-slot" class="tool-chip tool-chip-danger" title="Remove photo from slot (Delete)" aria-label="Remove photo from slot">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Uploaded Photo Tray -->
+          <div class="photo-tray" id="photo-tray" aria-label="Photo library tray">
+            <div class="tray-header">
+              <span class="tray-title">Your Photos</span>
+              <span class="tray-hint">Click or drag any photo into a slot</span>
+            </div>
+            <div class="tray-strip" id="tray-strip">
+              <button type="button" id="tray-upload-tile" class="tray-upload-tile">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Global Drag Overlay -->
+      <div id="global-dropzone" class="global-dropzone" hidden aria-hidden="true">
+        <div class="dropzone-card">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+          <p class="dropzone-title">Drop photos onto your 4×6 sheet</p>
+          <p class="dropzone-sub">JPEG, PNG, WebP · Auto-fills open frames</p>
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <!-- Hidden File Inputs -->
+      <input
+        type="file"
+        id="file-input-multi"
+        accept="image/*"
+        multiple
+        hidden
+      />
+      <input
+        type="file"
+        id="file-input-single"
+        accept="image/*"
+        hidden
+      />
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
